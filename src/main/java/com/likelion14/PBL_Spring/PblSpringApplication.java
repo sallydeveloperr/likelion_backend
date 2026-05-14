@@ -13,13 +13,15 @@ public class PblSpringApplication {
 		ApplicationContext context =
 				SpringApplication.run(PblSpringApplication.class, args);
 
+		// Bean 가져오기 테스트
 		MemberService service =
 				context.getBean(MemberService.class);
 
 		System.out.println("서비스 가져오기 성공: " + service);
 
-		// 과제 2
-		String[] beanNames = context.getBeanDefinitionNames();
+		// 과제 2 - Bean 목록 출력
+		String[] beanNames =
+				context.getBeanDefinitionNames();
 
 		for (String beanName : beanNames) {
 			System.out.println("Bean: " + beanName);
