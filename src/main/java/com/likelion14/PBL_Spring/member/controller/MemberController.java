@@ -1,10 +1,24 @@
 package com.likelion14.PBL_Spring.member.controller;
+
 import com.likelion14.PBL_Spring.member.domain.Member;
-import com.likelion14.PBL_Spring.member.dto.*;
+import com.likelion14.PBL_Spring.member.dto.LionCreateRequest;
+import com.likelion14.PBL_Spring.member.dto.LionUpdateRequest;
+import com.likelion14.PBL_Spring.member.dto.MemberResponse;
+import com.likelion14.PBL_Spring.member.dto.StaffCreateRequest;
+import com.likelion14.PBL_Spring.member.dto.StaffUpdateRequest;
 import com.likelion14.PBL_Spring.member.service.MemberService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -18,74 +32,69 @@ public class MemberController {
         this.memberService = memberService;
     }
 
-    // POST /members/lions - Lion 등록
+    // Lion 등록
     @PostMapping("/lions")
     public ResponseEntity<MemberResponse> createLion(@RequestBody LionCreateRequest request) {
-        Member member = memberService.createLion(request);
-        if (member == null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-        return ResponseEntity.status(HttpStatus.CREATED).body(MemberResponse.from(member));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(MemberResponse.from(memberService.createLion(request)));
     }
 
-    // POST /members/staffs - Staff 등록
+    // Staff 등록
     @PostMapping("/staffs")
     public ResponseEntity<MemberResponse> createStaff(@RequestBody StaffCreateRequest request) {
-        Member member = memberService.createStaff(request);
-        if (member == null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-        return ResponseEntity.status(HttpStatus.CREATED).body(MemberResponse.from(member));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(MemberResponse.from(memberService.createStaff(request)));
     }
 
-    // GET /members - 전체 조회
+    // 전체 member 조회
+    @Operation(summary = "전체 멤버 검색")
     @GetMapping
-    public ResponseEntity<List<MemberResponse>> getAllMembers() {
-        List<MemberResponse> responses = memberService.getAllMembers().stream()
-                .map(MemberResponse::from)
-                .toList();
+    public ResponseEntity<List<MemberResponse>> getAllMembers(@RequestParam(required = false) String part) {
+        List<MemberResponse> responses;
+
+        if (part != null) {
+            responses = memberService.getMembersByPart(part).stream()
+                    .map(MemberResponse::from)
+                    .toList();
+        } else {
+            responses = memberService.getAllMembers().stream()
+                    .map(MemberResponse::from)
+                    .toList();
+        }
+
         return ResponseEntity.ok(responses);
     }
 
-    // GET /members/{id} - 단건 조회
+    // member id로 단건 조회
     @GetMapping("/{id}")
     public ResponseEntity<MemberResponse> getMember(@PathVariable Long id) {
-        Member member = memberService.findById(id);
-        if (member == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(MemberResponse.from(member));
+        return ResponseEntity.ok(MemberResponse.from(memberService.findById(id)));
     }
 
-    // PUT /members/lions/{id} - Lion 수정
+    // member 이름으로 단건 조회
+    @GetMapping("/search")
+    public ResponseEntity<MemberResponse> searchByName(@RequestParam("name") String name) {
+        return ResponseEntity.ok(MemberResponse.from(memberService.searchByName(name)));
+    }
+
+    // Lion 수정
     @PutMapping("/lions/{id}")
     public ResponseEntity<MemberResponse> updateLion(@PathVariable Long id,
                                                      @RequestBody LionUpdateRequest request) {
-        Member updated = memberService.updateLion(id, request);
-        if (updated == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(MemberResponse.from(updated));
+        return ResponseEntity.ok(MemberResponse.from(memberService.updateLion(id, request)));
     }
 
-    // PUT /members/staffs/{id} - Staff 수정
+    // Staff 수정
     @PutMapping("/staffs/{id}")
     public ResponseEntity<MemberResponse> updateStaff(@PathVariable Long id,
                                                       @RequestBody StaffUpdateRequest request) {
-        Member updated = memberService.updateStaff(id, request);
-        if (updated == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(MemberResponse.from(updated));
+        return ResponseEntity.ok(MemberResponse.from(memberService.updateStaff(id, request)));
     }
 
-    // DELETE /members/{id} - 멤버 삭제
+    // member 삭제
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMember(@PathVariable Long id) {
-        boolean success = memberService.deleteMember(id);
-        if (!success) {
-            return ResponseEntity.notFound().build();
-        }
+        memberService.deleteMember(id);
         return ResponseEntity.noContent().build();
     }
 }

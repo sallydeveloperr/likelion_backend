@@ -1,5 +1,7 @@
 package com.likelion14.PBL_Spring.member.service;
 
+import com.likelion14.PBL_Spring.global.exception.AssignmentNotFoundException;
+import com.likelion14.PBL_Spring.global.exception.MemberNotFoundException;
 import com.likelion14.PBL_Spring.member.domain.Assignment;
 import com.likelion14.PBL_Spring.member.domain.Member;
 import com.likelion14.PBL_Spring.member.dto.AssignmentCreateRequest;
@@ -24,46 +26,61 @@ public class AssignmentService {
         this.memberRepository = memberRepository;
     }
 
-    // 1. 과제 등록
+    // 과제 등록
     @Transactional
     public Assignment create(Long memberId, AssignmentCreateRequest request) {
-        Member member = memberRepository.findById(memberId).orElse(null);
-        if (member == null) {
-            return null;
-        }
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new MemberNotFoundException("해당 멤버를 찾을 수 없습니다. id: " + memberId));
+
         Assignment assignment = new Assignment(
-                request.getTitle(), request.getDescription(), member);
+                request.getTitle(), request.getDescription(), member
+        );
+
         return assignmentRepository.save(assignment);
     }
 
-    // 2. 멤버별 과제 조회
+    // 멤버별 과제 조회
     public List<Assignment> findByMemberId(Long memberId) {
+        memberRepository.findById(memberId)
+                .orElseThrow(() -> new MemberNotFoundException("해당 멤버를 찾을 수 없습니다. id: " + memberId));
+
         return assignmentRepository.findByMemberId(memberId);
     }
 
-    // 3. 단건 조회
+    // 단건 조회
     public Assignment findById(Long id) {
-        return assignmentRepository.findById(id).orElse(null);
+        return assignmentRepository.findById(id)
+                .orElseThrow(() -> new AssignmentNotFoundException("해당 과제를 찾을 수 없습니다. id: " + id));
     }
 
-    // 4. 수정
+    // 전체 과제 조회
+    public List<Assignment> findAll() {
+        return assignmentRepository.findAll();
+    }
+
+    // 과제 제목 검색
+    public List<Assignment> searchByTitle(String keyword) {
+        return assignmentRepository.findByTitleContaining(keyword);
+    }
+
+    // 과제 수정
     @Transactional
     public Assignment update(Long id, AssignmentUpdateRequest request) {
-        Assignment assignment = assignmentRepository.findById(id).orElse(null);
-        if (assignment == null) {
-            return null;
-        }
+        Assignment assignment = assignmentRepository.findById(id)
+                .orElseThrow(() -> new AssignmentNotFoundException("해당 과제를 찾을 수 없습니다. id: " + id));
+
         assignment.updateInfo(request.getTitle(), request.getDescription());
+
         return assignmentRepository.save(assignment);
     }
 
-    // 5. 삭제
+    // 과제 삭제
     @Transactional
-    public boolean delete(Long id) {
+    public void delete(Long id) {
         if (!assignmentRepository.existsById(id)) {
-            return false;
+            throw new AssignmentNotFoundException("해당 과제를 찾을 수 없습니다. id: " + id);
         }
+
         assignmentRepository.deleteById(id);
-        return true;
     }
 }

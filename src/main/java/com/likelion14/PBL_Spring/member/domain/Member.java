@@ -34,6 +34,17 @@ public class Member {
     @OneToMany(mappedBy = "member")
     private List<Assignment> assignments = new ArrayList<>();
 
+    public Member(String name, String major, int generation, String part,
+                  RoleType roleType, String studentId, String position) {
+        this.name = name;
+        this.major = major;
+        this.generation = generation;
+        this.part = part;
+        this.roleType = roleType;
+        this.studentId = studentId;
+        this.position = position;
+    }
+
     // 수정용 메서드
     public void updateInfo(String major, int generation, String part) {
         this.major = major;

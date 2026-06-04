@@ -1,5 +1,7 @@
 package com.likelion14.PBL_Spring.member.service;
 
+import com.likelion14.PBL_Spring.global.exception.DuplicateMemberException;
+import com.likelion14.PBL_Spring.global.exception.MemberNotFoundException;
 import com.likelion14.PBL_Spring.member.domain.Member;
 import com.likelion14.PBL_Spring.member.domain.RoleType;
 import com.likelion14.PBL_Spring.member.dto.LionCreateRequest;
@@ -26,70 +28,38 @@ public class MemberService {
     @Transactional
     public Member createLion(LionCreateRequest request) {
         if (repository.existsByName(request.getName())) {
-            return null;
-        }
-        Member member = Member.builder()
-                .name(request.getName())
-                .major(request.getMajor())
-                .generation(request.getGeneration())
-                .part(request.getPart())
-                .roleType(RoleType.LION)
-                .studentId(null)
-                .position(null)
-                .build();
-        return repository.save(member);
+            throw new DuplicateMemberException("이미 존재하는 이름입니다. name: " + request.getName());
+        } //throw는 예외처리할때만 사용 return은 결과값처리할때 사용
+
+        Member lion = new Member(request.getName(), request.getMajor(), request.getGeneration(),
+                request.getPart(), RoleType.LION, request.getStudentId(), null);
+
+        return repository.save(lion);
     }
 
     // Staff 등록
     @Transactional
     public Member createStaff(StaffCreateRequest request) {
         if (repository.existsByName(request.getName())) {
-            return null;
+            throw new DuplicateMemberException("이미 존재하는 이름입니다. name: " + request.getName());
         }
-        Member member = Member.builder()
-                .name(request.getName())
-                .major(request.getMajor())
-                .generation(request.getGeneration())
-                .part(request.getPart())
-                .roleType(RoleType.STAFF)
-                .studentId(request.getStudentId())
-                .position(request.getPosition())
-                .build();
-        return repository.save(member);
+
+        Member staff = new Member(request.getName(), request.getMajor(), request.getGeneration(),
+                request.getPart(), RoleType.STAFF, null, request.getPosition());
+
+        return repository.save(staff);
     }
 
-    // Lion 수정
-    @Transactional
-    public Member updateLion(Long id, LionUpdateRequest request) {
-        Member member = repository.findById(id).orElse(null);
-        if (member == null) {
-            return null;
-        }
-        member.updateInfo(request.getMajor(), request.getGeneration(), request.getPart());
-        member.updateStudentId(request.getStudentId());
-        return repository.save(member);
-    }
-
-    // Staff 수정
-    @Transactional
-    public Member updateStaff(Long id, StaffUpdateRequest request) {
-        Member member = repository.findById(id).orElse(null);
-        if (member == null) {
-            return null;
-        }
-        member.updateInfo(request.getMajor(), request.getGeneration(), request.getPart());
-        member.updatePosition(request.getPosition());
-        return repository.save(member);
-    }
-
-    // 이름으로 검색
+    // 이름으로 Member 조회
     public Member searchByName(String name) {
-        return repository.findByName(name).orElse(null);
+        return repository.findByName(name)
+                .orElseThrow(() -> new MemberNotFoundException("해당 멤버를 찾을 수 없습니다. name: " + name));
     }
 
-    // ID로 조회
+    // ID로 Member 조회
     public Member findById(Long id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id)
+                .orElseThrow(() -> new MemberNotFoundException("해당 멤버를 찾을 수 없습니다. id: " + id));
     }
 
     // 전체 조회
@@ -97,13 +67,41 @@ public class MemberService {
         return repository.findAll();
     }
 
-    // 삭제
+    // 파트별 조회
+    public List<Member> getMembersByPart(String part) {
+        return repository.findByPart(part);
+    }
+
+    // Lion 수정
     @Transactional
-    public boolean deleteMember(Long id) {
+    public Member updateLion(Long id, LionUpdateRequest request) {
+        Member lion = repository.findById(id)
+                .orElseThrow(() -> new MemberNotFoundException("해당 멤버를 찾을 수 없습니다. id: " + id));
+
+        lion.updateInfo(request.getMajor(), request.getGeneration(), request.getPart());
+        lion.updateStudentId(request.getStudentId());
+
+        return repository.save(lion);
+    }
+
+    // Staff 수정
+    @Transactional
+    public Member updateStaff(Long id, StaffUpdateRequest request) {
+        Member staff = repository.findById(id)
+                .orElseThrow(() -> new MemberNotFoundException("해당 멤버를 찾을 수 없습니다. id: " + id));
+
+        staff.updateInfo(request.getMajor(), request.getGeneration(), request.getPart());
+        staff.updatePosition(request.getPosition());
+
+        return repository.save(staff);
+    }
+
+    // Member 삭제
+    @Transactional
+    public void deleteMember(Long id) {
         if (!repository.existsById(id)) {
-            return false;
+            throw new MemberNotFoundException("해당 멤버를 찾을 수 없습니다. id: " + id);
         }
         repository.deleteById(id);
-        return true;
     }
 }
