@@ -8,10 +8,12 @@ import com.likelion14.PBL_Spring.member.dto.StaffCreateRequest;
 import com.likelion14.PBL_Spring.member.dto.StaffUpdateRequest;
 import com.likelion14.PBL_Spring.member.repository.MemberRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class MemberService {
 
     private final MemberRepository repository;
@@ -20,12 +22,12 @@ public class MemberService {
         this.repository = repository;
     }
 
-    /// Lion 등록
+    // Lion 등록
+    @Transactional
     public Member createLion(LionCreateRequest request) {
         if (repository.existsByName(request.getName())) {
             return null;
         }
-
         Member member = Member.builder()
                 .name(request.getName())
                 .major(request.getMajor())
@@ -35,16 +37,15 @@ public class MemberService {
                 .studentId(null)
                 .position(null)
                 .build();
-
         return repository.save(member);
     }
 
     // Staff 등록
+    @Transactional
     public Member createStaff(StaffCreateRequest request) {
         if (repository.existsByName(request.getName())) {
             return null;
         }
-
         Member member = Member.builder()
                 .name(request.getName())
                 .major(request.getMajor())
@@ -54,11 +55,11 @@ public class MemberService {
                 .studentId(request.getStudentId())
                 .position(request.getPosition())
                 .build();
-
         return repository.save(member);
     }
 
     // Lion 수정
+    @Transactional
     public Member updateLion(Long id, LionUpdateRequest request) {
         Member member = repository.findById(id).orElse(null);
         if (member == null) {
@@ -70,6 +71,7 @@ public class MemberService {
     }
 
     // Staff 수정
+    @Transactional
     public Member updateStaff(Long id, StaffUpdateRequest request) {
         Member member = repository.findById(id).orElse(null);
         if (member == null) {
@@ -96,6 +98,7 @@ public class MemberService {
     }
 
     // 삭제
+    @Transactional
     public boolean deleteMember(Long id) {
         if (!repository.existsById(id)) {
             return false;

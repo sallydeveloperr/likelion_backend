@@ -6,6 +6,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;  // 추가
+import java.util.List;       // 추가
+
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -27,6 +30,9 @@ public class Member {
 
     private String studentId;
     private String position;
+
+    @OneToMany(mappedBy = "member")
+    private List<Assignment> assignments = new ArrayList<>();
 
     // 수정용 메서드
     public void updateInfo(String major, int generation, String part) {
